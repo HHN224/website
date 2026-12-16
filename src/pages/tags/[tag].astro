@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts, getAllTags } from '../../utils';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return getAllTags(posts).map(([tag]) => ({
+    params: { tag },
+    props: { posts: posts.filter((p) => p.data.tags.includes(tag)) },
+  }));
+}
+
+const { tag } = Astro.params;
+const { posts } = Astro.props;
+---
+
+<BaseLayout title={`#${tag}`} description={`标签 ${tag} 下的文章`}>
+  <div class="container page">
+    <p class="crumb mono faint"><a href="/posts">~/posts</a> / tags</p>
+    <h1 class="rise"><span class="hash mono">#</span>{tag}</h1>
+    <p class="muted rise" style="--i:1">{posts.length} 篇文章</p>
+    <PostList posts={posts} />
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    padding-top: 4rem;
+  }
+  .crumb {
+    margin: 0 0 0.75rem;
+    font-size: 12.5px;
+  }
+  .crumb a:hover {
+    color: var(--accent);
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.9rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  .hash {
+    color: var(--accent);
+    font-weight: 400;
+    margin-right: 0.15em;
+  }
+  p.muted {
+    margin: 0.5rem 0 2rem;
+  }
+</style>

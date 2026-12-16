@@ -1,0 +1,242 @@
+/* 文章正文排版 */
+.prose {
+  font-size: 16px;
+  line-height: 1.85;
+  color: var(--fg);
+  overflow-wrap: break-word;
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose blockquote,
+.prose pre,
+.prose table,
+.prose figure {
+  margin-block: 0;
+}
+.prose > * + * {
+  margin-top: 1.3em;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  position: relative;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  margin: 2.4em 0 0.8em;
+  scroll-margin-top: 5rem;
+}
+.prose h2 {
+  font-size: 1.3em;
+}
+.prose h3 {
+  font-size: 1.12em;
+}
+.prose h4 {
+  font-size: 1em;
+}
+.prose h2 + *,
+.prose h3 + *,
+.prose h4 + * {
+  margin-top: 0;
+}
+
+.prose .anchor {
+  position: absolute;
+  right: 100%;
+  padding-right: 0.5em;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  color: var(--fg-faint);
+  opacity: 0;
+  transition: opacity 0.2s, color 0.2s;
+}
+.prose :is(h2, h3, h4):hover .anchor {
+  opacity: 1;
+}
+.prose .anchor:hover {
+  color: var(--accent);
+}
+
+.prose a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--fg-faint);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 0.2s, text-decoration-color 0.2s;
+}
+.prose a:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+.prose strong {
+  font-weight: 600;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+.prose li + li {
+  margin-top: 0.35em;
+}
+.prose ul li::marker {
+  color: var(--fg-faint);
+  content: '–  ';
+  font-family: var(--font-mono);
+}
+.prose ol li::marker {
+  color: var(--fg-faint);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+.prose blockquote {
+  padding: 0.1em 0 0.1em 1.1em;
+  border-left: 2px solid var(--border);
+  color: var(--fg-muted);
+}
+
+.prose hr {
+  border: 0;
+  margin: 3em 0;
+  text-align: center;
+  height: auto;
+}
+.prose hr::before {
+  content: '* * *';
+  font-family: var(--font-mono);
+  color: var(--fg-faint);
+  letter-spacing: 0.6em;
+}
+
+.prose img {
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  margin-inline: auto;
+}
+
+.prose figcaption {
+  text-align: center;
+  font-size: 13px;
+  color: var(--fg-faint);
+  margin-top: 0.6em;
+}
+
+/* 行内代码 */
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+/* 代码块 */
+.prose pre {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.7;
+  padding: 1.1em 1.25em;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-soft) !important;
+  overflow-x: auto;
+  tab-size: 2;
+}
+.prose pre code {
+  font-family: inherit;
+  font-feature-settings: 'calt' 1;
+}
+.prose pre[data-language]::before {
+  content: attr(data-language);
+  position: absolute;
+  top: 0.55em;
+  right: 0.9em;
+  font-size: 11px;
+  color: var(--fg-faint);
+  text-transform: lowercase;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.prose pre[data-language='plaintext']::before {
+  content: 'txt';
+}
+.code-wrap {
+  position: relative;
+}
+.code-wrap:hover pre::before {
+  opacity: 0;
+}
+.copy-btn {
+  position: absolute;
+  top: 0.45em;
+  right: 0.5em;
+  z-index: 1;
+  font: 11px/1 var(--font-mono);
+  padding: 0.45em 0.6em;
+  border-radius: 5px;
+  color: var(--fg-muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  opacity: 0;
+  transition: opacity 0.2s, color 0.2s;
+}
+.code-wrap:hover .copy-btn,
+.copy-btn:focus-visible {
+  opacity: 1;
+}
+.copy-btn:hover,
+.copy-btn.done {
+  color: var(--accent);
+}
+
+/* shiki 双主题 */
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style);
+  font-weight: var(--shiki-light-font-weight);
+}
+:root.dark .astro-code,
+:root.dark .astro-code span {
+  color: var(--shiki-dark);
+  font-style: var(--shiki-dark-font-style);
+  font-weight: var(--shiki-dark-font-weight);
+}
+
+/* 表格 */
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.prose th,
+.prose td {
+  text-align: left;
+  padding: 0.55em 0.9em 0.55em 0;
+  border-bottom: 1px solid var(--border);
+}
+.prose th {
+  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--fg-muted);
+}
+
+.prose kbd {
+  font: 0.8em var(--font-mono);
+  padding: 0.1em 0.45em;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--bg-soft);
+}

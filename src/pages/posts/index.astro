@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts, getAllTags } from '../../utils';
+
+const posts = await getPosts();
+const tags = getAllTags(posts);
+const byYear = new Map<number, typeof posts>();
+posts.forEach((p) => {
+  const y = p.data.date.getFullYear();
+  byYear.set(y, [...(byYear.get(y) || []), p]);
+});
+---
+
+<BaseLayout title="文章" description="全部文章归档">
+  <div class="container page">
+    <header class="page-head">
+      <p class="crumb mono faint">~/posts</p>
+      <h1 class="rise">文章</h1>
+      <p class="muted rise" style="--i:1">共 {posts.length} 篇，按时间倒序。按 <kbd class="k">/</kbd> 快速搜索。</p>
+      <div class="tags rise" style="--i:2">
+        {
+          tags.map(([t, n]) => (
+            <a href={`/tags/${t}`} class="tag">
+              {t}
+              <sup>{n}</sup>
+            </a>
+          ))
+        }
+      </div>
+    </header>
+
+    {
+      [...byYear.entries()].map(([year, list]) => (
+        <section class="year">
+          <h2 class="year-num mono">{year}</h2>
+          <PostList posts={list} dateStyle="short" showTags />
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    padding-top: 4rem;
+  }
+  .page-head {
+    margin-bottom: 2.5rem;
+  }
+  .crumb {
+    margin: 0 0 0.75rem;
+    font-size: 12.5px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.9rem;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+  }
+  .page-head p.muted {
+    margin: 0.6rem 0 0;
+  }
+  .k {
+    font: 11px var(--font-mono);
+    padding: 1px 6px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin-top: 1.25rem;
+  }
+  sup {
+    font-size: 9.5px;
+    margin-left: 2px;
+    opacity: 0.7;
+  }
+  .year {
+    position: relative;
+    margin-top: 2.5rem;
+  }
+  .year-num {
+    margin: 0 0 0.5rem;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--fg-faint);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .year-num::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+</style>

@@ -1,0 +1,86 @@
+---
+import { SITE, SOCIALS } from '../config';
+import { fmtDate } from '../utils';
+const year = new Date().getFullYear();
+const built = fmtDate(new Date());
+---
+
+<footer class="site-footer mono">
+  <div class="container inner">
+    <div class="left">
+      <span>© {year} {SITE.author}</span>
+      <span class="faint">·</span>
+      <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" class="faint hov">CC BY-NC 4.0</a>
+    </div>
+    <div class="right">
+      {
+        SOCIALS.map((s) => (
+          <a href={s.href} class="hov" target={s.href.startsWith('http') ? '_blank' : undefined} rel="noopener">
+            {s.name.toLowerCase()}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+  <div class="container meta faint">
+    <span>built {built} with astro</span>
+    <span data-clock aria-hidden="true"></span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 6rem;
+    padding: 2rem 0 2.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--fg-muted);
+  }
+  .inner,
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    justify-content: space-between;
+  }
+  .meta {
+    margin-top: 0.75rem;
+    font-size: 11.5px;
+  }
+  .left,
+  .right {
+    display: flex;
+    gap: 0.6rem 1rem;
+    flex-wrap: wrap;
+  }
+  .left {
+    gap: 0.5rem;
+  }
+  .hov {
+    transition: color 0.2s;
+  }
+  .hov:hover {
+    color: var(--accent);
+  }
+</style>
+
+<script>
+  // 一个安静的本地时钟（站长所在时区）
+  let timer: number | undefined;
+  function tick() {
+    const el = document.querySelector('[data-clock]');
+    if (!el) return;
+    const t = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Shanghai',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    }).format(new Date());
+    el.textContent = `${t} UTC+8`;
+  }
+  document.addEventListener('astro:page-load', () => {
+    tick();
+    clearInterval(timer);
+    timer = window.setInterval(tick, 1000);
+  });
+</script>

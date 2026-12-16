@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404">
+  <div class="container page mono">
+    <p class="line"><span class="p">$</span> cd {Astro.url.pathname}</p>
+    <p class="line err">bash: cd: no such file or directory</p>
+    <p class="line"><span class="p">$</span> <a href="/" class="link">cd ~</a><span class="cur"></span></p>
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    padding-top: 8rem;
+    font-size: 14px;
+  }
+  .line {
+    margin: 0.4rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .p {
+    color: var(--accent);
+  }
+  .err {
+    color: var(--fg-faint);
+  }
+  .cur {
+    width: 8px;
+    height: 16px;
+    background: var(--fg);
+    animation: b 1.1s steps(1) infinite;
+  }
+  @keyframes b {
+    50% {
+      opacity: 0;
+    }
+  }
+</style>

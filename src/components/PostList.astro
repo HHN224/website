@@ -1,0 +1,101 @@
+---
+import { fmtDate, readingTime, type Post } from '../utils';
+
+interface Props {
+  posts: Post[];
+  dateStyle?: 'full' | 'short';
+  showTags?: boolean;
+}
+const { posts, dateStyle = 'full', showTags = false } = Astro.props;
+---
+
+<ul class="post-list">
+  {
+    posts.map((p, i) => (
+      <li class="rise" style={`--i:${i}`}>
+        <a href={`/posts/${p.id}`} class="row">
+          <time class="date mono" datetime={p.data.date.toISOString()}>
+            {fmtDate(p.data.date, dateStyle)}
+          </time>
+          <span class="title">
+            {p.data.title}
+            {p.data.draft && <span class="draft mono">draft</span>}
+          </span>
+          <span class="meta mono">
+            {showTags && p.data.tags.slice(0, 2).map((t) => <span class="tag">{t}</span>)}
+            <span class="rt">{readingTime(p.body)} min</span>
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .post-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: baseline;
+    gap: 1.25rem;
+    padding: 0.7rem 0.75rem;
+    margin-inline: -0.75rem;
+    border-radius: 8px;
+    transition: background 0.2s, opacity 0.25s;
+  }
+  .post-list:hover .row {
+    opacity: 0.45;
+  }
+  .post-list .row:hover {
+    opacity: 1;
+    background: var(--bg-hover);
+  }
+  .date {
+    font-size: 12.5px;
+    color: var(--fg-faint);
+    font-variant-numeric: tabular-nums;
+  }
+  .title {
+    font-weight: 450;
+    min-width: 0;
+  }
+  .row:hover .title {
+    color: var(--fg);
+  }
+  .meta {
+    display: flex;
+    gap: 0.75rem;
+    font-size: 12px;
+    color: var(--fg-faint);
+    white-space: nowrap;
+  }
+  .row:hover .rt {
+    color: var(--accent);
+  }
+  .draft {
+    margin-left: 0.5rem;
+    font-size: 10.5px;
+    padding: 1px 5px;
+    border: 1px dashed var(--fg-faint);
+    border-radius: 4px;
+    color: var(--fg-faint);
+    vertical-align: 2px;
+  }
+  @media (max-width: 560px) {
+    .row {
+      grid-template-columns: 1fr auto;
+      gap: 0.15rem 1rem;
+    }
+    .date {
+      grid-column: 1 / -1;
+      order: -1;
+    }
+    .meta .tag {
+      display: none;
+    }
+  }
+</style>

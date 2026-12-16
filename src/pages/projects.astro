@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectGrid from '../components/ProjectGrid.astro';
+---
+
+<BaseLayout title="项目" description="我做过的一些东西">
+  <div class="container page">
+    <p class="crumb mono faint">~/projects</p>
+    <h1 class="rise">项目</h1>
+    <p class="muted rise" style="--i:1">一些业余时间写的东西。大多是为了解决自己的问题，顺便开源。</p>
+    <ProjectGrid />
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    padding-top: 4rem;
+  }
+  .crumb {
+    margin: 0 0 0.75rem;
+    font-size: 12.5px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.9rem;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+  }
+  p.muted {
+    margin: 0.6rem 0 2.5rem;
+  }
+</style>

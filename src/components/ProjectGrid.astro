@@ -1,0 +1,107 @@
+---
+import { PROJECTS } from '../config';
+interface Props {
+  limit?: number;
+}
+const { limit } = Astro.props;
+const list = limit ? PROJECTS.slice(0, limit) : PROJECTS;
+---
+
+<div class="grid">
+  {
+    list.map((p, i) => (
+      <a href={p.href} target="_blank" rel="noopener" class="card rise" style={`--i:${i + 2}`} data-spot>
+        <div class="head">
+          <span class="name mono">{p.name}</span>
+          <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg>
+        </div>
+        <p class="desc">{p.desc}</p>
+        <div class="foot mono">
+          <span>{p.tags.join(' · ')}</span>
+          <span class="stars">★ {p.stars}</span>
+        </div>
+      </a>
+    ))
+  }
+</div>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    isolation: isolate;
+    transition: border-color 0.25s, transform 0.25s var(--ease);
+  }
+  /* 跟随光标的柔光 */
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), var(--accent-soft), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .card:hover {
+    border-color: color-mix(in srgb, var(--fg-faint) 60%, var(--border));
+  }
+  .card:hover::before {
+    opacity: 1;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .name {
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .arrow {
+    color: var(--fg-faint);
+    transition: transform 0.25s var(--ease), color 0.2s;
+  }
+  .card:hover .arrow {
+    color: var(--accent);
+    transform: translate(2px, -2px);
+  }
+  .desc {
+    margin: 0;
+    flex: 1;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--fg-muted);
+  }
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--fg-faint);
+  }
+  @media (max-width: 560px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('pointermove', (e) => {
+    const card = (e.target as HTMLElement).closest?.<HTMLElement>('[data-spot]');
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    card.style.setProperty('--my', `${e.clientY - r.top}px`);
+  });
+</script>

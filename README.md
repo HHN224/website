@@ -2,6 +2,29 @@
 
 极简、偏极客风格的个人博客。Astro 5 + 原生 CSS/TS，无 UI 框架。
 
+## 页面预览
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/preview/home-dark.png">
+  <img src="docs/preview/home-light.png" width="100%" alt="博客首页，展示交互点阵、个人简介和最近发布的文章">
+</picture>
+
+<p align="center">
+  <a href="docs/preview/home-light.png">浅色首页</a> ·
+  <a href="docs/preview/home-dark.png">深色首页</a>
+</p>
+
+<table>
+  <tr>
+    <th width="50%">文章页</th>
+    <th width="50%">命令面板</th>
+  </tr>
+  <tr>
+    <td><a href="docs/preview/article.png"><img src="docs/preview/article.png" width="100%" alt="文章页中的 Go 代码高亮和浮动目录"></a></td>
+    <td><a href="docs/preview/palette.png"><img src="docs/preview/palette.png" width="100%" alt="在命令面板输入 go，找到两篇相关文章"></a></td>
+  </tr>
+</table>
+
 ## 开发
 
 ```bash

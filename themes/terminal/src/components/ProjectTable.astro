@@ -1,0 +1,106 @@
+---
+import { PROJECTS } from '../config';
+interface Props {
+  limit?: number;
+}
+const { limit } = Astro.props;
+const list = limit ? PROJECTS.slice(0, limit) : PROJECTS;
+const fmt = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : n ? String(n) : '—');
+---
+
+<div class="tbl mono">
+  <div class="thead">
+    <span>name</span><span class="d">description</span><span>lang</span><span class="r">★</span>
+  </div>
+  {
+    list.map((p, i) => (
+      <a href={p.href} target="_blank" rel="noopener" class="tr rise" style={`--i:${i + 2}`}>
+        <span class="name">{p.name}</span>
+        <span class="d desc">{p.desc}</span>
+        <span class="lang">{p.lang}</span>
+        <span class="r stars">{fmt(p.stars)}</span>
+      </a>
+    ))
+  }
+</div>
+
+<style>
+  .tbl {
+    font-size: 12.5px;
+    border-top: 1px solid var(--border);
+  }
+  .thead,
+  .tr {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr 4rem 3rem;
+    gap: 1rem;
+    align-items: baseline;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .thead {
+    color: var(--fg-faint);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.5rem 0;
+  }
+  .tr {
+    position: relative;
+    transition: background 0.12s;
+  }
+  .tr::before {
+    content: '';
+    position: absolute;
+    inset: 0 -0.6rem;
+    background: var(--bg-hover);
+    opacity: 0;
+    z-index: -1;
+    border-radius: 3px;
+    transition: opacity 0.12s;
+  }
+  .tr:hover::before {
+    opacity: 1;
+  }
+  .name {
+    color: var(--fg);
+    font-weight: 500;
+  }
+  .tr:hover .name {
+    color: var(--accent);
+  }
+  .tr:hover .name::after {
+    content: ' ↗';
+  }
+  .desc {
+    font: 13.5px/1.6 var(--font-sans);
+    color: var(--fg-muted);
+  }
+  .lang,
+  .stars {
+    color: var(--fg-faint);
+  }
+  .r {
+    text-align: right;
+  }
+  .tbl {
+    position: relative;
+    isolation: isolate;
+  }
+  @media (max-width: 640px) {
+    .thead {
+      display: none;
+    }
+    .tr {
+      grid-template-columns: 1fr auto;
+      gap: 0.2rem 1rem;
+    }
+    .desc {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+    .lang {
+      display: none;
+    }
+  }
+</style>

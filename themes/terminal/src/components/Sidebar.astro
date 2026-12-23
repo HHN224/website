@@ -1,0 +1,280 @@
+---
+import { NAV, SITE, SOCIALS } from '../config';
+import { getPosts } from '../utils';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => path === href || path.startsWith(href + '/');
+const count = (await getPosts()).length;
+const items = [...NAV, { name: 'rss.xml', href: '/rss.xml' }];
+const tocHtml = Astro.slots.has('default') ? (await Astro.slots.render('default')).trim() : '';
+const hasToc = tocHtml.length > 0;
+---
+
+<aside class="side">
+  <div class="inner">
+    <a href="/" class="logo mono" aria-label="首页">
+      <span class="who">{SITE.handle}</span><span class="at">@blog</span><span class="cur" aria-hidden="true"></span>
+    </a>
+    <p class="bio">{SITE.bio.split('。')[0]}。</p>
+
+    <nav class="tree mono" aria-label="主导航">
+      <a href="/" class:list={['row root', { active: path === '/' }]}>~/</a>
+      {
+        items.map((n, i) => {
+          const last = i === items.length - 1;
+          const active = isActive(n.href);
+          return (
+            <>
+              <a href={n.href} class:list={['row', { active }]} data-native={n.href.endsWith('.xml') ? '' : undefined}>
+                <span class="g">{last ? '└── ' : '├── '}</span>
+                <span class="n">{n.name}</span>
+                {n.href === '/posts' && <span class="c">{count}</span>}
+              </a>
+              {active && n.href === '/posts' && hasToc && (
+                <div class="toc-slot" set:html={tocHtml} />
+              )}
+            </>
+          );
+        })
+      }
+    </nav>
+
+    <div class="ctl mono">
+      <button class="kv" data-open-search>
+        <span class="k">search</span><span class="v"><kbd>/</kbd></span>
+      </button>
+      <button class="kv" data-theme-toggle aria-label="切换主题">
+        <span class="k">theme</span>
+        <span class="v"><span class="opt o-light">light</span><span class="faint">/</span><span class="opt o-dark">dark</span></span>
+      </button>
+    </div>
+
+    <div class="socials">
+      {
+        SOCIALS.map((s) => (
+          <a href={s.href} class="bracket" target={s.href.startsWith('http') ? '_blank' : undefined} rel="noopener">
+            {s.name}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</aside>
+
+<style>
+  .side {
+    position: relative;
+  }
+  .inner {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--status-h));
+    padding: 4.5rem 0.75rem 2rem;
+    margin-inline: -0.75rem;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 600;
+    width: fit-content;
+  }
+  .at {
+    color: var(--fg-faint);
+    font-weight: 400;
+    transition: color 0.15s;
+  }
+  .logo:hover .at {
+    color: var(--accent);
+  }
+  .cur {
+    display: inline-block;
+    width: 8px;
+    height: 16px;
+    margin-left: 4px;
+    background: var(--accent);
+    animation: blink 1.1s steps(1) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  .bio {
+    margin: 0.75rem 0 2.25rem;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--fg-muted);
+  }
+
+  .tree {
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+    line-height: 1;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    padding: 0.42rem 0.6rem;
+    margin: 0 -0.6rem;
+    color: var(--fg-muted);
+    white-space: pre;
+    border-radius: 3px;
+    transition: color 0.12s, background 0.12s;
+  }
+  .row:hover {
+    color: var(--fg);
+    background: var(--bg-hover);
+  }
+  .row.active {
+    color: var(--fg);
+    background: var(--bg-hover);
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+  .row.active .n {
+    color: var(--accent);
+  }
+  .root {
+    color: var(--fg-faint);
+  }
+  .g {
+    color: var(--fg-faint);
+  }
+  .c {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--fg-faint);
+  }
+  .toc-slot {
+    padding: 0.25rem 0 0.35rem;
+  }
+
+  .ctl {
+    display: flex;
+    flex-direction: column;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--border);
+    font-size: 12.5px;
+  }
+  .kv {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.35rem 0;
+    color: var(--fg-faint);
+    transition: color 0.12s;
+  }
+  .kv:hover {
+    color: var(--fg);
+  }
+  .v {
+    display: inline-flex;
+    gap: 0.4rem;
+  }
+  kbd {
+    font: 11px/1 var(--font-mono);
+    padding: 2px 6px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+  }
+  .opt {
+    transition: color 0.12s;
+  }
+  .o-light {
+    color: var(--accent);
+  }
+  :global(.dark) .o-light {
+    color: inherit;
+  }
+  :global(.dark) .o-dark {
+    color: var(--accent);
+  }
+
+  .socials {
+    margin-top: auto;
+    padding-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+  }
+  .socials :global(.bracket) {
+    font-size: 12px;
+  }
+
+  @media (max-width: 960px) {
+    .inner {
+      position: static;
+      height: auto;
+      padding: 1.5rem 0 1rem;
+      margin-inline: 0;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1.5rem;
+      border-bottom: 1px dashed var(--border);
+    }
+    .bio,
+    .socials,
+    .toc-slot,
+    .g,
+    .c,
+    .root,
+    .kv[data-open-search] {
+      display: none;
+    }
+    .tree {
+      flex-direction: row;
+      margin-left: auto;
+      gap: 0.25rem;
+    }
+    .row {
+      margin: 0;
+      padding: 0.4rem 0.5rem;
+    }
+    .row.active {
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+    .ctl {
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    .kv .k {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  window.toggleTheme = (e?: MouseEvent) => {
+    const root = document.documentElement;
+    const next = !root.classList.contains('dark');
+    const swap = () => {
+      root.classList.toggle('dark', next);
+      localStorage.setItem('theme', next ? 'dark' : 'light');
+    };
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return swap();
+    // 像终端清屏一样，从上往下刷新
+    root.classList.add('theme-vt');
+    const vt = document.startViewTransition(swap);
+    vt.ready.then(() => {
+      root.animate(
+        { clipPath: ['inset(0 0 100% 0)', 'inset(0 0 0 0)'] },
+        { duration: 420, easing: 'steps(14, end)', pseudoElement: '::view-transition-new(root)' }
+      );
+    });
+    vt.finished.finally(() => root.classList.remove('theme-vt'));
+  };
+
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('[data-theme-toggle]')) window.toggleTheme?.(e);
+    if (t.closest('[data-open-search]')) window.openSearch?.();
+  });
+</script>

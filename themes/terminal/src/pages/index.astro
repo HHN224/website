@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AsciiDonut from '../components/AsciiDonut.astro';
+import PostList from '../components/PostList.astro';
+import ProjectTable from '../components/ProjectTable.astro';
+import { SITE } from '../config';
+import { getPosts } from '../utils';
+
+const posts = await getPosts();
+---
+
+<BaseLayout file="~/README.md">
+  <section class="hero">
+    <div class="text">
+      <p class="crumb rise"># README.md</p>
+      <h1 class="rise" style="--i:1">你好，我是 {SITE.author}。</h1>
+      <p class="bio rise" style="--i:2">{SITE.bio}</p>
+      <p class="bio rise" style="--i:3">
+        这里是我的工作笔记，写系统、工具和一些想了很久才想明白的事。没有评论区，有想法欢迎 <a
+          href={`mailto:${SITE.email}`}
+          class="link">写信</a
+        >。
+      </p>
+
+      <div class="now rise" style="--i:4">
+        <p class="cmd mono"><span class="accent">$</span> cat now.txt</p>
+        <p class="out">{SITE.now}</p>
+      </div>
+    </div>
+    <div class="art rise" style="--i:3">
+      <AsciiDonut />
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="h-sec">最近更新 <span class="note">ls -lt posts/ | head</span></h2>
+    <PostList posts={posts.slice(0, 6)} />
+    <a href="/posts" class="more bracket">cd posts/ — 全部 {posts.length} 篇</a>
+  </section>
+
+  <section class="block">
+    <h2 class="h-sec">项目 <span class="note">ls projects/</span></h2>
+    <ProjectTable limit={4} />
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 1.5rem;
+    align-items: center;
+    min-height: 340px;
+  }
+  .crumb {
+    margin-bottom: 1rem;
+  }
+  h1 {
+    margin: 0;
+    font: 600 30px/1.25 var(--font-sans);
+    letter-spacing: -0.02em;
+  }
+  .bio {
+    margin: 1rem 0 0;
+    color: var(--fg-muted);
+    line-height: 1.8;
+  }
+  .now {
+    margin-top: 1.75rem;
+    padding: 0.8rem 1rem;
+    border-left: 2px solid var(--accent);
+    background: var(--bg-soft);
+    border-radius: 0 3px 3px 0;
+  }
+  .now p {
+    margin: 0;
+  }
+  .cmd {
+    font-size: 12px;
+    color: var(--fg-faint);
+  }
+  .out {
+    margin-top: 0.3rem !important;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .art {
+    display: flex;
+    justify-content: center;
+  }
+  .block {
+    margin-top: 4.5rem;
+  }
+  .more {
+    display: inline-block;
+    margin-top: 1.25rem;
+    font-size: 12.5px;
+  }
+  @media (max-width: 760px) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+    .art {
+      order: -1;
+      max-width: 240px;
+      margin: 0 auto -0.5rem;
+      opacity: 0.85;
+    }
+  }
+</style>

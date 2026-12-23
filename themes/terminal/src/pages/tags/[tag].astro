@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts, getAllTags } from '../../utils';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return getAllTags(posts).map(([tag]) => ({
+    params: { tag },
+    props: { posts: posts.filter((p) => p.data.tags.includes(tag)) },
+  }));
+}
+
+const { tag } = Astro.params;
+const { posts } = Astro.props;
+---
+
+<BaseLayout title={`#${tag}`} description={`标签 ${tag} 下的文章`} file={`~/tags/${tag}`}>
+  <p class="crumb rise"><a href="/posts">~/posts</a> $ grep -l "#{tag}" *.md</p>
+  <h1 class="page-title rise" style="--i:1"><span class="accent mono">#</span>{tag}</h1>
+  <p class="page-sub rise" style="--i:2">{posts.length} 个匹配。</p>
+  <PostList posts={posts} />
+</BaseLayout>

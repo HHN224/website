@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts, getAllTags } from '../../utils';
+
+const posts = await getPosts();
+const tags = getAllTags(posts);
+const byYear = new Map<number, typeof posts>();
+posts.forEach((p) => {
+  const y = p.data.date.getFullYear();
+  byYear.set(y, [...(byYear.get(y) || []), p]);
+});
+---
+
+<BaseLayout title="文章" description="全部文章归档" file="~/posts/">
+  <p class="crumb rise">~/posts $ ls -lt</p>
+  <h1 class="page-title rise" style="--i:1">文章</h1>
+  <p class="page-sub rise" style="--i:2">
+    {posts.length} 篇，按时间倒序。按 <kbd>/</kbd> 搜索，<kbd>j</kbd> <kbd>k</kbd> 滚动。
+  </p>
+
+  <div class="tags rise" style="--i:3">
+    <span class="faint mono lbl">tags:</span>
+    {
+      tags.map(([t, n]) => (
+        <a href={`/tags/${t}`} class="tag">
+          {t}
+          <span class="n">({n})</span>
+        </a>
+      ))
+    }
+  </div>
+
+  {
+    [...byYear.entries()].map(([year, list]) => (
+      <section class="year">
+        <h2 class="h-sec">
+          {year} <span class="note">{list.length} files</span>
+        </h2>
+        <PostList posts={list} />
+      </section>
+    ))
+  }
+</BaseLayout>
+
+<style>
+  kbd {
+    font: 11px var(--font-mono);
+    padding: 1px 5px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.9rem;
+    align-items: baseline;
+    padding: 0.8rem 0;
+    border-block: 1px dashed var(--border);
+  }
+  .lbl {
+    font-size: 12px;
+  }
+  .n {
+    opacity: 0.6;
+    margin-left: 1px;
+  }
+  .year {
+    margin-top: 2.75rem;
+  }
+</style>

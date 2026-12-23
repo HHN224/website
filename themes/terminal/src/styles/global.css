@@ -1,0 +1,244 @@
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource/ibm-plex-mono/600.css';
+
+/* ---------- tokens：暖色纸张 / 暖黑 + 琥珀色 ---------- */
+:root {
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei',
+    monospace;
+
+  --w: 680px;
+  --side: 232px;
+  --status-h: 28px;
+  --radius: 4px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --bg: #f7f5f0;
+  --bg-soft: #efece4;
+  --bg-hover: #ebe7dd;
+  --fg: #1f1c17;
+  --fg-muted: #6b655a;
+  --fg-faint: #a39c8f;
+  --border: #e1dccf;
+  --accent: #b45309;
+  --accent-fg: #fff8ee;
+  --accent-soft: rgb(180 83 9 / 0.1);
+  --selection: rgb(180 83 9 / 0.18);
+  color-scheme: light;
+}
+
+:root.dark {
+  --bg: #0f0e0c;
+  --bg-soft: #161511;
+  --bg-hover: #1c1a15;
+  --fg: #e8e4da;
+  --fg-muted: #9c968a;
+  --fg-faint: #5e594f;
+  --border: #25221c;
+  --accent: #f0a43a;
+  --accent-fg: #1a1206;
+  --accent-soft: rgb(240 164 58 / 0.1);
+  --selection: rgb(240 164 58 / 0.22);
+  color-scheme: dark;
+}
+
+/* ---------- base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  scroll-padding-top: 2rem;
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 15.5px/1.75 var(--font-sans);
+  padding-bottom: var(--status-h);
+}
+
+::selection {
+  background: var(--selection);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 1px dashed var(--accent);
+  outline-offset: 3px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+.muted {
+  color: var(--fg-muted);
+}
+.faint {
+  color: var(--fg-faint);
+}
+.accent {
+  color: var(--accent);
+}
+
+/* 分节标题：## 最近更新 */
+.h-sec {
+  margin: 0 0 1rem;
+  font: 500 13px/1.4 var(--font-mono);
+  color: var(--fg);
+}
+.h-sec::before {
+  content: '## ';
+  color: var(--accent);
+  letter-spacing: 0.08em;
+}
+.h-sec .note {
+  font-weight: 400;
+  color: var(--fg-faint);
+  margin-left: 0.5em;
+}
+
+.link {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--fg-faint);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 0.15s, text-decoration-color 0.15s;
+}
+.link:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+/* 方括号按钮/链接：[ github ] */
+.bracket {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--fg-muted);
+  transition: color 0.15s;
+}
+.bracket::before {
+  content: '[';
+  color: var(--fg-faint);
+  margin-right: 0.3em;
+}
+.bracket::after {
+  content: ']';
+  color: var(--fg-faint);
+  margin-left: 0.3em;
+}
+.bracket:hover {
+  color: var(--accent);
+}
+
+.tag {
+  font: 12px/1 var(--font-mono);
+  color: var(--fg-faint);
+  transition: color 0.15s;
+}
+.tag::before {
+  content: '#';
+}
+a.tag:hover {
+  color: var(--accent);
+}
+
+/* 页面头部 */
+.page-title {
+  margin: 0;
+  font: 600 26px/1.3 var(--font-sans);
+  letter-spacing: -0.015em;
+}
+.page-sub {
+  margin: 0.5rem 0 2.5rem;
+  color: var(--fg-muted);
+}
+.crumb {
+  margin: 0 0 0.6rem;
+  font: 12.5px var(--font-mono);
+  color: var(--fg-faint);
+}
+.crumb a:hover {
+  color: var(--accent);
+}
+
+/* 入场：逐行"打印"出来 */
+@keyframes print {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.rise {
+  animation: rise 0.5s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+.print {
+  animation: print 0.5s steps(24) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.15s;
+}
+.theme-vt::view-transition-old(root),
+.theme-vt::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

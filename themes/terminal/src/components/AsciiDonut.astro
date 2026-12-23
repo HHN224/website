@@ -1,0 +1,232 @@
+---
+// 致敬 a1k0n 的 donut.c：一个用字符渲染的旋转圆环。
+// 光标靠近会让它朝你"看"过来，拖拽可以甩着转，离开视口自动暂停。
+---
+
+<div class="donut" aria-hidden="true">
+  <canvas data-donut></canvas>
+  <span class="cap mono">donut.c · drag me</span>
+</div>
+
+<style>
+  .donut {
+    position: relative;
+    width: 100%;
+    max-width: 330px;
+    aspect-ratio: 1 / 0.95;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .donut:active {
+    cursor: grabbing;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+  }
+  .cap {
+    position: absolute;
+    right: 0;
+    bottom: -0.25rem;
+    font-size: 10.5px;
+    color: var(--fg-faint);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .donut:hover .cap {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  const CHARS = '.,-~:;=!*#$@';
+  let cleanup: (() => void) | null = null;
+
+  function init() {
+    cleanup?.();
+    cleanup = null;
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-donut]');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let W = 0, H = 0, cols = 0, rows = 0, cw = 0, ch = 0, font = 11;
+    let zbuf = new Float32Array(0);
+    let lum = new Int8Array(0);
+    let colors = { dim: '', mid: '', hi: '' };
+
+    // 旋转状态
+    let A = 0.9, B = 0.2;
+    let vA = 0, vB = 0; // 拖拽带来的额外角速度
+    let tiltX = 0, tiltY = 0, tTiltX = 0, tTiltY = 0;
+    let dragging = false, lx = 0, ly = 0;
+    let raf = 0, visible = true, last = performance.now();
+
+    function readColors() {
+      const cs = getComputedStyle(document.documentElement);
+      colors.dim = cs.getPropertyValue('--fg-faint').trim();
+      colors.mid = cs.getPropertyValue('--fg-muted').trim();
+      colors.hi = cs.getPropertyValue('--accent').trim();
+    }
+
+    function resize() {
+      const r = canvas!.getBoundingClientRect();
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      W = r.width;
+      H = r.height;
+      canvas!.width = W * dpr;
+      canvas!.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      font = W < 260 ? 9 : 10.5;
+      ctx.font = `500 ${font}px "IBM Plex Mono", ui-monospace, monospace`;
+      cw = ctx.measureText('M').width;
+      ch = font * 1.18;
+      cols = Math.floor(W / cw);
+      rows = Math.floor(H / ch);
+      zbuf = new Float32Array(cols * rows);
+      lum = new Int8Array(cols * rows);
+      if (reduce) frame(0);
+    }
+
+    function frame(dt: number) {
+      if (!dragging) {
+        A += (0.00055 + vA) * dt;
+        B += (0.00028 + vB) * dt;
+        vA *= Math.pow(0.996, dt);
+        vB *= Math.pow(0.996, dt);
+      }
+      tiltX += (tTiltX - tiltX) * 0.06;
+      tiltY += (tTiltY - tiltY) * 0.06;
+
+      const a = A + tiltY, b = B + tiltX;
+      const cA = Math.cos(a), sA = Math.sin(a), cB = Math.cos(b), sB = Math.sin(b);
+      const R1 = 1, R2 = 2, K2 = 5;
+      const K1 = (Math.min(cols * cw, rows * ch) * K2 * 0.36) / (R1 + R2);
+      const K1x = K1 / cw, K1y = K1 / ch;
+
+      zbuf.fill(0);
+      lum.fill(-1);
+      for (let th = 0; th < 6.283; th += 0.07) {
+        const ct = Math.cos(th), st = Math.sin(th);
+        const cx = R2 + R1 * ct, cy = R1 * st;
+        for (let ph = 0; ph < 6.283; ph += 0.022) {
+          const cp = Math.cos(ph), sp = Math.sin(ph);
+          const x = cx * (cB * cp + sA * sB * sp) - cy * cA * sB;
+          const y = cx * (sB * cp - sA * cB * sp) + cy * cA * cB;
+          const z = K2 + cA * cx * sp + cy * sA;
+          const ooz = 1 / z;
+          const xp = (cols / 2 + K1x * ooz * x) | 0;
+          const yp = (rows / 2 - K1y * ooz * y) | 0;
+          if (xp < 0 || xp >= cols || yp < 0 || yp >= rows) continue;
+          const L = cp * ct * sB - cA * ct * sp - sA * st + cB * (cA * st - ct * sA * sp);
+          const idx = xp + yp * cols;
+          if (ooz > zbuf[idx]) {
+            zbuf[idx] = ooz;
+            lum[idx] = L > 0 ? Math.min(11, (L * 8) | 0) : 0;
+          }
+        }
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.textBaseline = 'top';
+      const ox = (W - cols * cw) / 2, oy = (H - rows * ch) / 2;
+      // 按亮度分三档着色：暗部 faint，中间 muted，高光 accent
+      for (const [min, max, color, alpha] of [
+        [0, 4, colors.dim, 0.9],
+        [5, 8, colors.mid, 0.85],
+        [9, 11, colors.hi, 1],
+      ] as const) {
+        ctx.fillStyle = color;
+        ctx.globalAlpha = alpha;
+        for (let i = 0; i < lum.length; i++) {
+          const l = lum[i];
+          if (l < min || l > max) continue;
+          ctx.fillText(CHARS[l], ox + (i % cols) * cw, oy + ((i / cols) | 0) * ch);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function loop(now: number) {
+      const dt = Math.min(50, now - last);
+      last = now;
+      frame(dt);
+      raf = requestAnimationFrame(loop);
+    }
+    const play = () => {
+      if (reduce || raf || !visible || document.hidden) return;
+      last = performance.now();
+      raf = requestAnimationFrame(loop);
+    };
+    const pause = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+
+    const onMove = (e: PointerEvent) => {
+      const r = canvas.getBoundingClientRect();
+      if (dragging) {
+        const dx = e.clientX - lx, dy = e.clientY - ly;
+        lx = e.clientX;
+        ly = e.clientY;
+        B += dx * 0.012;
+        A += dy * 0.012;
+        vB = dx * 0.0004;
+        vA = dy * 0.0004;
+        if (reduce) frame(0);
+        return;
+      }
+      // 朝光标轻微偏转（只在附近生效）
+      const nx = (e.clientX - (r.left + r.width / 2)) / innerWidth;
+      const ny = (e.clientY - (r.top + r.height / 2)) / innerHeight;
+      tTiltX = Math.max(-1, Math.min(1, nx)) * 0.5;
+      tTiltY = Math.max(-1, Math.min(1, ny)) * 0.5;
+    };
+    const onDown = (e: PointerEvent) => {
+      dragging = true;
+      lx = e.clientX;
+      ly = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    };
+    const onUp = () => (dragging = false);
+    const onVis = () => (document.hidden ? pause() : play());
+
+    readColors();
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+    const io = new IntersectionObserver(([en]) => {
+      visible = en.isIntersecting;
+      visible ? play() : pause();
+    });
+    io.observe(canvas);
+    const mo = new MutationObserver(() => {
+      readColors();
+      if (reduce) frame(0);
+    });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    document.fonts?.ready.then(resize);
+    addEventListener('pointermove', onMove, { passive: true });
+    canvas.addEventListener('pointerdown', onDown);
+    addEventListener('pointerup', onUp);
+    document.addEventListener('visibilitychange', onVis);
+    play();
+
+    cleanup = () => {
+      pause();
+      ro.disconnect();
+      io.disconnect();
+      mo.disconnect();
+      removeEventListener('pointermove', onMove);
+      removeEventListener('pointerup', onUp);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }
+
+  document.addEventListener('astro:page-load', init);
+  document.addEventListener('astro:before-swap', () => {
+    cleanup?.();
+    cleanup = null;
+  });
+</script>

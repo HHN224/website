@@ -1,0 +1,260 @@
+/* 文章正文排版 */
+.prose {
+  font-size: 16px;
+  line-height: 1.85;
+  color: var(--fg);
+  overflow-wrap: break-word;
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose blockquote,
+.prose pre,
+.prose table,
+.prose figure {
+  margin-block: 0;
+}
+.prose > * + * {
+  margin-top: 1.3em;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  position: relative;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  margin: 2.4em 0 0.8em;
+  scroll-margin-top: 5rem;
+}
+.prose h2 {
+  font-size: 1.3em;
+}
+.prose h3 {
+  font-size: 1.12em;
+}
+.prose h4 {
+  font-size: 1em;
+}
+.prose h2 + *,
+.prose h3 + *,
+.prose h4 + * {
+  margin-top: 0;
+}
+
+/* 标题前始终显示 markdown 式的 ## ，可点击复制锚点 */
+.prose .anchor {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 0.85em;
+  letter-spacing: 0.08em;
+  color: var(--fg-faint);
+  margin-right: 0.5em;
+  transition: color 0.15s;
+}
+.prose :is(h2, h3, h4):hover .anchor {
+  color: var(--accent);
+}
+.prose .anchor:hover {
+  color: var(--accent);
+}
+
+.prose a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--fg-faint);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 0.2s, text-decoration-color 0.2s;
+}
+.prose a:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+.prose strong {
+  font-weight: 600;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+.prose li + li {
+  margin-top: 0.35em;
+}
+.prose ul li::marker {
+  color: var(--fg-faint);
+  content: '-  ';
+  font-family: var(--font-mono);
+}
+.prose ol li::marker {
+  color: var(--fg-faint);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+.prose blockquote {
+  position: relative;
+  padding: 0.1em 0 0.1em 1.4em;
+  color: var(--fg-muted);
+}
+.prose blockquote::before {
+  content: '>';
+  position: absolute;
+  left: 0;
+  top: 0.1em;
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+
+.prose hr {
+  border: 0;
+  margin: 3em 0;
+  text-align: center;
+  height: auto;
+}
+.prose hr::before {
+  content: '* * *';
+  font-family: var(--font-mono);
+  color: var(--fg-faint);
+  letter-spacing: 0.6em;
+}
+
+.prose img {
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  margin-inline: auto;
+}
+
+.prose figcaption {
+  text-align: center;
+  font-size: 13px;
+  color: var(--fg-faint);
+  margin-top: 0.6em;
+}
+
+/* 行内代码 */
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 0.1em 0.35em;
+  border-radius: 3px;
+  background: var(--accent-soft);
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+/* 代码块 */
+.prose pre {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.7;
+  padding: 2.4em 1.25em 1.1em;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-soft) !important;
+  background-image: linear-gradient(var(--border), var(--border)) !important;
+  background-size: 100% 1px !important;
+  background-position: 0 1.9em !important;
+  background-repeat: no-repeat !important;
+  overflow-x: auto;
+  tab-size: 2;
+}
+.prose pre code {
+  font-family: inherit;
+  font-feature-settings: 'calt' 1;
+}
+.prose pre::before {
+  content: '● ● ●';
+  position: absolute;
+  top: 0.45em;
+  left: 1.1em;
+  font-size: 8px;
+  letter-spacing: 0.3em;
+  color: var(--fg-faint);
+  opacity: 0.6;
+  pointer-events: none;
+}
+.prose pre[data-language]::after {
+  content: attr(data-language);
+  position: absolute;
+  top: 0.4em;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: var(--fg-faint);
+  text-transform: lowercase;
+  pointer-events: none;
+}
+.prose pre[data-language='plaintext']::after {
+  content: 'txt';
+}
+.code-wrap {
+  position: relative;
+}
+.copy-btn {
+  position: absolute;
+  top: 0.3em;
+  right: 0.5em;
+  z-index: 1;
+  font: 11px/1 var(--font-mono);
+  padding: 0.35em 0.5em;
+  color: var(--fg-faint);
+  transition: color 0.15s;
+}
+.copy-btn::before {
+  content: '[';
+}
+.copy-btn::after {
+  content: ']';
+}
+.copy-btn:hover,
+.copy-btn.done {
+  color: var(--accent);
+}
+
+/* shiki 双主题 */
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style);
+  font-weight: var(--shiki-light-font-weight);
+}
+:root.dark .astro-code,
+:root.dark .astro-code span {
+  color: var(--shiki-dark);
+  font-style: var(--shiki-dark-font-style);
+  font-weight: var(--shiki-dark-font-weight);
+}
+
+/* 表格 */
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.prose th,
+.prose td {
+  text-align: left;
+  padding: 0.55em 0.9em 0.55em 0;
+  border-bottom: 1px solid var(--border);
+}
+.prose th {
+  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--fg-muted);
+}
+
+.prose kbd {
+  font: 0.8em var(--font-mono);
+  padding: 0.1em 0.45em;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--bg-soft);
+}

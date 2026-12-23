@@ -1,0 +1,108 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config';
+
+const uses = [
+  ['editor', 'Neovim（LazyVim 改的）'],
+  ['shell', 'fish + tmux + Ghostty'],
+  ['font', 'IBM Plex Mono'],
+  ['os', 'macOS / Arch（家里那台）'],
+  ['keyboard', 'Keychron Q1 · 茶轴'],
+];
+
+const log = [
+  ['2025-03', '加入某云厂商，做存储调度'],
+  ['2022-07', '某电商公司，订单与支付后端'],
+  ['2018-09', '软件工程，本科'],
+];
+---
+
+<BaseLayout title="关于" description={`关于 ${SITE.author}`} file="~/about.md">
+  <p class="crumb rise">~/about.md</p>
+  <h1 class="page-title rise" style="--i:1">关于</h1>
+
+  <div class="prose rise" style="--i:2">
+    <p>你好，我是 {SITE.author}，一名后端工程师，现居 {SITE.location}。</p>
+    <p>
+      我对「系统为什么会这样运转」有种近乎强迫的好奇心：一次请求从网卡到磁盘经历了什么，一次 GC
+      停顿到底卡在哪里。这个博客记录的就是这些追根究底的过程。
+    </p>
+    <p>
+      写作对我来说是调试思路的工具 —— 写不清楚，通常意味着没想清楚。如果你发现哪里写错了，请一定
+      <a href={`mailto:${SITE.email}`}>告诉我</a>。
+    </p>
+  </div>
+
+  <h2 class="h-sec sec">git log --oneline</h2>
+  <ul class="log mono">
+    {
+      log.map(([d, t], i) => (
+        <li>
+          <span class="hash">{['a3f9c1e', '7b2d04f', '1e8a6c3'][i]}</span>
+          <span class="d">{d}</span>
+          <span class="t">{t}</span>
+        </li>
+      ))
+    }
+  </ul>
+
+  <h2 class="h-sec sec">uses</h2>
+  <dl class="kv mono">
+    {
+      uses.map(([k, v]) => (
+        <>
+          <dt>{k}</dt>
+          <dd>{v}</dd>
+        </>
+      ))
+    }
+  </dl>
+</BaseLayout>
+
+<style>
+  .page-title {
+    margin-bottom: 2rem;
+  }
+  .sec {
+    margin-top: 3.5rem;
+  }
+  .log {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 12.5px;
+  }
+  .log li {
+    display: grid;
+    grid-template-columns: 5.5em 6em 1fr;
+    gap: 1rem;
+    padding: 0.4rem 0;
+    align-items: baseline;
+  }
+  .hash {
+    color: var(--accent);
+  }
+  .d {
+    color: var(--fg-faint);
+  }
+  .t {
+    font: 14.5px var(--font-sans);
+  }
+  .kv {
+    display: grid;
+    grid-template-columns: 6.5em 1fr;
+    gap: 0.5rem 1rem;
+    margin: 0;
+    font-size: 12.5px;
+  }
+  dt {
+    color: var(--fg-faint);
+  }
+  dt::after {
+    content: ' =';
+  }
+  dd {
+    margin: 0;
+    font: 14.5px var(--font-sans);
+  }
+</style>

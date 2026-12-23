@@ -1,0 +1,291 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, fmtDate, readingTime } from '../../utils';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, prev: posts[i + 1], next: posts[i - 1] },
+  }));
+}
+
+const { post, prev, next } = Astro.props;
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const { title, description, date, updated, tags } = post.data;
+---
+
+<BaseLayout title={title} description={description} type="article" file={`~/posts/${post.id}.md`}>
+  {
+    toc.length > 1 && (
+      <ul slot="sidebar" class="toc mono" aria-label="目录">
+        {toc.map((h) => (
+          <li class={`d${h.depth}`}>
+            <a href={`#${h.slug}`} data-toc={h.slug}>
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  <article>
+    <a href="/posts" class="crumb back">← cd ..</a>
+
+    <header class="fm mono rise" style="--i:1">
+      <div class="dash">---</div>
+      <div class="kv"><span class="k">title:</span><h1 class="v title">{title}</h1></div>
+      <div class="kv"><span class="k">date:</span><time class="v" datetime={date.toISOString()}>{fmtDate(date)}</time></div>
+      {updated && <div class="kv"><span class="k">updated:</span><span class="v">{fmtDate(updated)}</span></div>}
+      {
+        tags.length > 0 && (
+          <div class="kv">
+            <span class="k">tags:</span>
+            <span class="v">
+              [
+              {tags.map((t, i) => (
+                <>
+                  <a href={`/tags/${t}`} class="t">
+                    {t}
+                  </a>
+                  {i < tags.length - 1 && ', '}
+                </>
+              ))}
+              ]
+            </span>
+          </div>
+        )
+      }
+      <div class="kv"><span class="k">read:</span><span class="v">~{readingTime(post.body)} min</span></div>
+      <div class="dash">---</div>
+    </header>
+
+    {description && <p class="lede rise" style="--i:2">{description}</p>}
+
+    <div class="prose rise" style="--i:3" data-prose>
+      <Content />
+    </div>
+
+    <p class="eof mono" aria-hidden="true">~<br />~<br />"{post.id}.md" [readonly] -- EOF --</p>
+
+    <nav class="pager mono">
+      {
+        prev ? (
+          <a href={`/posts/${prev.id}`} class="pg">
+            <span class="dir">:bprev</span>
+            <span class="pt">{prev.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        next && (
+          <a href={`/posts/${next.id}`} class="pg right">
+            <span class="dir">:bnext</span>
+            <span class="pt">{next.data.title}</span>
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .back {
+    display: inline-block;
+    transition: color 0.15s;
+  }
+  .back:hover {
+    color: var(--accent);
+  }
+  .fm {
+    margin: 1.5rem 0 2rem;
+    font-size: 12.5px;
+    line-height: 1.9;
+    color: var(--fg-faint);
+  }
+  .dash {
+    color: var(--fg-faint);
+  }
+  .kv {
+    display: grid;
+    grid-template-columns: 6.5em 1fr;
+    align-items: baseline;
+  }
+  .k {
+    color: var(--accent);
+  }
+  .v {
+    color: var(--fg-muted);
+  }
+  .title {
+    margin: 0.2rem 0;
+    font: 600 26px/1.35 var(--font-sans);
+    letter-spacing: -0.015em;
+    color: var(--fg);
+  }
+  .t {
+    color: var(--fg-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--border);
+    text-underline-offset: 3px;
+  }
+  .t:hover {
+    color: var(--accent);
+  }
+  .lede {
+    margin: 0 0 2.25rem;
+    font-size: 17px;
+    line-height: 1.75;
+    color: var(--fg-muted);
+  }
+  .eof {
+    margin: 4rem 0 0;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--fg-faint);
+  }
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px dashed var(--border);
+  }
+  .pg {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .dir {
+    font-size: 11.5px;
+    color: var(--fg-faint);
+    transition: color 0.15s;
+  }
+  .pt {
+    font: 14.5px/1.5 var(--font-sans);
+    color: var(--fg);
+    transition: color 0.15s;
+  }
+  .pg:hover .dir,
+  .pg:hover .pt {
+    color: var(--accent);
+  }
+  .right {
+    grid-column: 2;
+    text-align: right;
+  }
+
+  /* 侧边栏目录（通过 slot 渲染进 Sidebar） */
+  .toc {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .toc a {
+    display: block;
+    padding: 0.28rem 0 0.28rem 2.15rem;
+    color: var(--fg-faint);
+    position: relative;
+    transition: color 0.12s;
+  }
+  .toc .d3 a {
+    padding-left: 3.1rem;
+  }
+  .toc a::before {
+    content: '│';
+    position: absolute;
+    left: 0;
+    color: var(--border);
+  }
+  .toc a:hover {
+    color: var(--fg);
+  }
+  .toc a.active {
+    color: var(--fg);
+  }
+  .toc a.active::after {
+    content: '◂';
+    margin-left: 0.4em;
+    color: var(--accent);
+  }
+  @media (max-width: 640px) {
+    .pager {
+      grid-template-columns: 1fr;
+    }
+    .right {
+      grid-column: auto;
+    }
+  }
+</style>
+
+<script>
+  let off: (() => void) | null = null;
+
+  function init() {
+    off?.();
+    off = null;
+    const prose = document.querySelector<HTMLElement>('[data-prose]');
+    if (!prose) return;
+
+    prose.querySelectorAll<HTMLElement>('h2[id], h3[id], h4[id]').forEach((h) => {
+      if (h.querySelector('.anchor')) return;
+      const a = document.createElement('a');
+      a.className = 'anchor';
+      a.href = `#${h.id}`;
+      a.textContent = '#'.repeat(Number(h.tagName[1]));
+      a.setAttribute('aria-hidden', 'true');
+      h.prepend(a);
+    });
+
+    prose.querySelectorAll('pre').forEach((pre) => {
+      if (pre.parentElement?.classList.contains('code-wrap')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'code-wrap';
+      pre.replaceWith(wrap);
+      wrap.appendChild(pre);
+      const btn = document.createElement('button');
+      btn.className = 'copy-btn';
+      btn.textContent = 'yank';
+      btn.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(pre.innerText);
+        btn.textContent = 'yanked!';
+        btn.classList.add('done');
+        setTimeout(() => {
+          btn.textContent = 'yank';
+          btn.classList.remove('done');
+        }, 1500);
+      });
+      wrap.appendChild(btn);
+    });
+
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')];
+    let io: IntersectionObserver | undefined;
+    if (links.length) {
+      const visible = new Set<string>();
+      io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => (e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id)));
+          const first = links.find((l) => visible.has(l.dataset.toc!));
+          if (first) links.forEach((l) => l.classList.toggle('active', l === first));
+        },
+        { rootMargin: '-40px 0px -65% 0px' }
+      );
+      links.forEach((l) => {
+        const el = document.getElementById(l.dataset.toc!);
+        if (el) io!.observe(el);
+      });
+    }
+    off = () => io?.disconnect();
+  }
+
+  document.addEventListener('astro:page-load', init);
+  document.addEventListener('astro:before-swap', () => off?.());
+</script>

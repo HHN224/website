@@ -1,0 +1,111 @@
+---
+import { readingTime, type Post } from '../utils';
+
+interface Props {
+  posts: Post[];
+  showTotal?: boolean;
+}
+const { posts, showTotal = false } = Astro.props;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const size = (p: Post) => {
+  const bytes = new TextEncoder().encode(p.body ?? '').length;
+  return bytes > 1024 ? `${(bytes / 1024).toFixed(1)}K` : `${bytes}`;
+};
+const date = (d: Date) => `${MONTHS[d.getMonth()]} ${String(d.getDate()).padStart(2, ' ')}`;
+---
+
+<div class="ls mono">
+  {showTotal && <p class="total">total {posts.length}</p>}
+  <ul>
+    {
+      posts.map((p, i) => (
+        <li class="rise" style={`--i:${i}`}>
+          <a href={`/posts/${p.id}`} class="row">
+            <span class="perm">-rw-r--r--</span>
+            <span class="size">{size(p)}</span>
+            <time class="date" datetime={p.data.date.toISOString()}>
+              {date(p.data.date)}
+            </time>
+            <span class="title">
+              {p.data.title}
+              {p.data.draft && <span class="draft">[draft]</span>}
+            </span>
+            <span class="rt">{readingTime(p.body)}m</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .ls {
+    font-size: 12.5px;
+  }
+  .total {
+    margin: 0 0 0.35rem;
+    color: var(--fg-faint);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: auto 3.6em 4.2em 1fr auto;
+    align-items: baseline;
+    gap: 1.1rem;
+    padding: 0.5rem 0.6rem;
+    margin: 0 -0.6rem;
+    border-radius: 3px;
+    color: var(--fg-faint);
+    transition: background 0.12s, color 0.12s;
+  }
+  .row:hover {
+    background: var(--bg-hover);
+  }
+  .perm {
+    letter-spacing: -0.02em;
+  }
+  .size {
+    text-align: right;
+  }
+  .date {
+    white-space: pre;
+    color: var(--fg-muted);
+  }
+  .title {
+    font: 450 15px/1.5 var(--font-sans);
+    color: var(--fg);
+    min-width: 0;
+    transition: color 0.12s;
+  }
+  .row:hover .title {
+    color: var(--accent);
+  }
+  .rt {
+    font-size: 11px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .row:hover .rt {
+    opacity: 1;
+  }
+  .draft {
+    margin-left: 0.5rem;
+    font: 11px var(--font-mono);
+    color: var(--fg-faint);
+  }
+  @media (max-width: 640px) {
+    .row {
+      grid-template-columns: 4.2em 1fr;
+      gap: 0.9rem;
+    }
+    .perm,
+    .size,
+    .rt {
+      display: none;
+    }
+  }
+</style>

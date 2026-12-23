@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404" file="[No Name]">
+  <div class="term mono">
+    <p><span class="accent">~ $</span> open {Astro.url.pathname}</p>
+    <p class="err">E212: Can't open file for writing: No such file or directory</p>
+    <p class="faint">~<br />~<br />~</p>
+    <p>
+      试试 <a href="/" class="bracket">:e README.md</a> 或者按 <kbd>/</kbd> 搜索。
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .term {
+    padding-top: 4rem;
+    font-size: 13.5px;
+  }
+  p {
+    margin: 0.4rem 0;
+  }
+  .err {
+    color: #e5484d;
+  }
+  kbd {
+    font: 11px var(--font-mono);
+    padding: 1px 5px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+  }
+</style>

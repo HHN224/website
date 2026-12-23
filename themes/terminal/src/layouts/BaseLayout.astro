@@ -1,0 +1,88 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Sidebar from '../components/Sidebar.astro';
+import StatusLine from '../components/StatusLine.astro';
+import { SITE } from '../config';
+import '../styles/global.css';
+import '../styles/prose.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  type?: 'website' | 'article';
+  /** 状态栏里显示的"文件名" */
+  file?: string;
+}
+
+const { title, description = SITE.description, type = 'website', file } = Astro.props;
+const fullTitle = title ? `${title} — ${SITE.title}` : `${SITE.title} — ${SITE.description}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="theme-color" content="#0f0e0c" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)" />
+    <script is:inline>
+      (() => {
+        const apply = () => {
+          const saved = localStorage.getItem('theme');
+          const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.classList.toggle('dark', dark);
+        };
+        apply();
+        document.addEventListener('astro:after-swap', apply);
+      })();
+    </script>
+    <ClientRouter fallback="none" />
+  </head>
+  <body>
+    <div class="shell">
+      <Sidebar>
+        <slot name="sidebar" />
+      </Sidebar>
+      <main class="main">
+        <slot />
+      </main>
+    </div>
+    <StatusLine file={file} />
+  </body>
+</html>
+
+<style>
+  .shell {
+    display: grid;
+    grid-template-columns: var(--side) minmax(0, var(--w));
+    gap: 4.5rem;
+    max-width: calc(var(--side) + var(--w) + 4.5rem + 4rem);
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+  .main {
+    min-width: 0;
+    padding: 4.5rem 0 6rem;
+  }
+  @media (max-width: 960px) {
+    .shell {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      max-width: calc(var(--w) + 3rem);
+      padding: 0 1.5rem;
+    }
+    .main {
+      padding-top: 2rem;
+    }
+  }
+</style>

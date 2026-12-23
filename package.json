@@ -1,17 +1,18 @@
 {
-  "name": "geek-blog",
-  "type": "module",
-  "version": "1.0.0",
+  "name": "hhn224-website",
+  "version": "2.0.0",
   "private": true,
+  "workspaces": [
+    "themes/*"
+  ],
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview"
-  },
-  "dependencies": {
-    "@astrojs/rss": "^4.0.12",
-    "@fontsource-variable/inter": "^5.2.5",
-    "@fontsource-variable/jetbrains-mono": "^5.2.5",
-    "astro": "~5.18.2"
+    "dev": "npm run dev --workspace=themes/dotfield",
+    "dev:dotfield": "npm run dev --workspace=themes/dotfield",
+    "dev:terminal": "npm run dev --workspace=themes/terminal",
+    "build": "npm run build --workspaces",
+    "build:dotfield": "npm run build --workspace=themes/dotfield",
+    "build:terminal": "npm run build --workspace=themes/terminal",
+    "preview:dotfield": "npm run preview --workspace=themes/dotfield",
+    "preview:terminal": "npm run preview --workspace=themes/terminal"
   }
 }
